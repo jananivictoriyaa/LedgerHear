@@ -1,10 +1,19 @@
 import React, {createContext, useCallback, useContext, useEffect, useState, type PropsWithChildren} from 'react';
 import {
-  getSessionShopkeeper, hasShopkeeper, loginShopkeeper, logoutShopkeeper, registerShopkeeper,
+  getSessionShopkeeper, hasShopkeeper, loginShopkeeper, logoutShopkeeper, registerShopkeeper, updateShopkeeperProfile,
 } from '../db/authDb.js';
 import {setShopName} from '../utils';
+import {DEFAULT_CREDIT_DAYS, SHOP_NAME, setOverdueDays} from '../config';
 
-export type Shop = {id: number; owner_name: string; shop_name: string; phone: string};
+export type Shop = {
+  id: number;
+  owner_name: string;
+  shop_name: string;
+  phone: string;
+  default_credit_days: number;
+  upi_id: string;
+  qr_image_uri: string;
+};
 
 type AuthState = {
   status: 'loading' | 'in' | 'out';
@@ -13,6 +22,7 @@ type AuthState = {
   signUp: (owner: string, shop: string, phone: string, pin: string) => Promise<void>;
   logIn: (phone: string, pin: string) => Promise<void>;
   logOut: () => Promise<void>;
+  updateProfile: (updates: Partial<Shop>, currentPin?: string) => Promise<void>;
 };
 
 const Ctx = createContext<AuthState>(null as any);
@@ -26,7 +36,8 @@ export function AuthProvider({children}: PropsWithChildren) {
   const apply = useCallback((s: Shop | null, has: boolean) => {
     setShop(s);
     setHasAccount(has);
-    if (s) setShopName(s.shop_name);
+    setShopName(s?.shop_name || SHOP_NAME);
+    setOverdueDays(Number(s?.default_credit_days) || DEFAULT_CREDIT_DAYS);
     setStatus(s ? 'in' : 'out');
   }, []);
 
@@ -54,6 +65,10 @@ export function AuthProvider({children}: PropsWithChildren) {
     await logoutShopkeeper();
     apply(null, true);
   };
+  const updateProfile = async (updates: Partial<Shop>, currentPin?: string) => {
+    const s = await updateShopkeeperProfile(updates, currentPin);
+    apply(s, true);
+  };
 
-  return <Ctx.Provider value={{status, hasAccount, shop, signUp, logIn, logOut}}>{children}</Ctx.Provider>;
+  return <Ctx.Provider value={{status, hasAccount, shop, signUp, logIn, logOut, updateProfile}}>{children}</Ctx.Provider>;
 }

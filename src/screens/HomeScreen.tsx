@@ -48,7 +48,16 @@ export default function HomeScreen({navigation}: any) {
       <ScrollView contentContainerStyle={[S.pad, {paddingTop: 12}]}>
         <View style={[S.row, {justifyContent: 'space-between', marginBottom: 16}]}>
           <View>
-            <Text style={S.small}>{lang.hello}</Text>
+            <Pressable
+              onPress={() => navigation.navigate('ShopProfile')}
+              accessibilityRole="button"
+              accessibilityLabel={t('Shop profile')}
+              style={[S.row, {gap: 6, alignSelf: 'flex-start', marginBottom: 2}]}>
+              <Text style={S.small}>{lang.hello}</Text>
+              <View style={{width: 24, height: 24, borderRadius: 12, backgroundColor: colors.mint, alignItems: 'center', justifyContent: 'center'}}>
+                <Text style={{fontWeight: '800', color: colors.primary}}>{(shop?.owner_name || shop?.shop_name || 'S').charAt(0).toUpperCase()}</Text>
+              </View>
+            </Pressable>
             <Text style={S.h1}>{shop?.shop_name || SHOP_NAME}</Text>
           </View>
           <View style={[S.row, {gap: 8}]}>

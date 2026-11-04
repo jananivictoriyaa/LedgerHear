@@ -21,6 +21,26 @@ jest.mock('expo-speech', () => ({
   stop: jest.fn(),
 }));
 
+jest.mock('react-native-share', () => ({
+  __esModule: true,
+  default: {
+    shareSingle: jest.fn(),
+    open: jest.fn(),
+    Social: {WHATSAPP: 'whatsapp'},
+  },
+  Social: {Whatsapp: 'whatsapp'},
+}));
+
+jest.mock('expo-file-system/legacy', () => ({
+  documentDirectory: 'file:///documents/',
+  copyAsync: jest.fn(),
+  deleteAsync: jest.fn(),
+}));
+
+jest.mock('expo-image-picker', () => ({
+  launchImageLibraryAsync: jest.fn(),
+}));
+
 test('renders correctly', async () => {
   await ReactTestRenderer.act(() => {
     ReactTestRenderer.create(<App />);

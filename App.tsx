@@ -20,6 +20,7 @@ import CustomerDetailScreen from './src/screens/CustomerDetailScreen';
 import RemindersScreen from './src/screens/RemindersScreen';
 import SignupScreen from './src/screens/SignupScreen';
 import LoginScreen from './src/screens/LoginScreen';
+import ShopProfileScreen from './src/screens/ShopProfileScreen';
 
 const Tab = createBottomTabNavigator();
 const Stack = createNativeStackNavigator();
@@ -67,6 +68,7 @@ function RootNavigator() {
       <Stack.Screen name="CheckSave" component={CheckSaveScreen} />
       <Stack.Screen name="CustomerDetail" component={CustomerDetailScreen} />
       <Stack.Screen name="Reminders" component={RemindersScreen} />
+      <Stack.Screen name="ShopProfile" component={ShopProfileScreen} />
     </Stack.Navigator>
   );
 }

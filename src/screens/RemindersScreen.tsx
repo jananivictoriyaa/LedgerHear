@@ -6,6 +6,8 @@ import {colors} from '../theme/colors';
 import {useLang} from '../state/lang';
 import {fmt, label, maskPhone, pendingDaysRemaining, reminderText, waNumber} from '../utils';
 import {OVERDUE_DAYS} from '../config';
+import {useAuth} from '../state/auth';
+import Share, {Social, type ShareSingleOptions} from 'react-native-share';
 
 type Channel = 'sms' | 'whatsapp';
 
@@ -20,6 +22,7 @@ async function openChannel(channel: Channel, c: any, text: string) {
 
 export default function RemindersScreen({route, navigation}: any) {
   const {lang, t, localizedNames} = useLang();
+  const {shop} = useAuth();
   const [channel, setChannel] = useState<Channel>(route.params?.channel ?? 'sms');
   const [list, setList] = useState<any[]>([]);
   const [picked, setPicked] = useState<Set<number>>(new Set());
@@ -39,10 +42,29 @@ export default function RemindersScreen({route, navigation}: any) {
   const send = async (c: any) => {
     if (waNumber(c.phone).length < 11) return Alert.alert(t('No phone number'), t('Add a phone number for {name} in the Customers tab.', {name: label(c, lang.code, localizedNames)}));
     try {
-      await openChannel(channel, c, reminderText(c, lang.code, localizedNames));
+      const text = reminderText(c, lang.code, localizedNames, {
+        pendingDays: Number(c.pending_days) || 0,
+        upiId: shop?.upi_id,
+      });
+      if (channel === 'whatsapp' && shop?.qr_image_uri) {
+        const options: Omit<ShareSingleOptions, 'social'> & {social: Social.Whatsapp; whatsAppNumber: string} = {
+          social: Social.Whatsapp,
+          whatsAppNumber: waNumber(c.phone),
+          url: shop.qr_image_uri,
+          type: 'image/*',
+          message: text,
+          title: t('Payment reminder'),
+        };
+        await Share.shareSingle(options);
+      } else {
+        await openChannel(channel, c, text);
+      }
       setSent(s => new Set(s).add(c.id));
     } catch {
-      Alert.alert(t(channel === 'whatsapp' ? 'WhatsApp not available' : 'SMS not available'), t('Could not open the app on this device.'));
+      Alert.alert(
+        t(channel === 'whatsapp' ? 'WhatsApp not available' : 'SMS not available'),
+        t(shop?.qr_image_uri && channel === 'whatsapp' ? 'Could not share the QR image in WhatsApp.' : 'Could not open the app on this device.'),
+      );
     }
   };
 
@@ -82,7 +104,7 @@ export default function RemindersScreen({route, navigation}: any) {
             </Pressable>
           );
         })}
-        {list[0] && <Text style={[S.small, {marginTop: 8}]}>{t('Message preview:')} {reminderText(list.find(c => picked.has(c.id)) ?? list[0], lang.code, localizedNames)}</Text>}
+        {list[0] && <Text style={[S.small, {marginTop: 8}]}>{t('Message preview:')} {reminderText(list.find(c => picked.has(c.id)) ?? list[0], lang.code, localizedNames, {pendingDays: Number((list.find(c => picked.has(c.id)) ?? list[0]).pending_days) || 0, upiId: shop?.upi_id})}</Text>}
       </ScrollView>
       <View style={{paddingHorizontal: 18, paddingBottom: 10}}>
         <Btn title={queue.length ? t('Send next ({count} left)', {count: queue.length}) : t('All selected sent')} disabled={!queue.length} onPress={() => send(queue[0])} kind={channel === 'sms' ? 'orange' : 'green'} />

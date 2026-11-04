@@ -8,6 +8,8 @@ This is a new [**React Native**](https://reactnative.dev) project, bootstrapped 
 
 Use the language dropdown to select Tamil, Hindi, Telugu, Bengali, Malayalam, or English. Screen labels, journal transaction types, and reminders follow the selected language. Voice entries are reviewed before saving; credit and half-paid entries also show any recognized phone number for confirmation.
 
+Tap the profile icon beside the home greeting to edit shop details, the credit due period, and the reminder UPI ID, or upload a payment QR image. Reminder text includes the balance, days pending, and UPI ID; WhatsApp reminders also share the saved QR image.
+
 Gemini-powered parsing and name localization are optional. To enable them for local
 development, set `GEMINI_API_KEY` in `src/config.ts` to your own key from
 [Google AI Studio](https://aistudio.google.com/apikey). Keep real API keys out of

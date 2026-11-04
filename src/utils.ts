@@ -216,15 +216,24 @@ export function dayLabel(s: string, lang = 'en') {
   return `${date}${today ? ` · ${translate(lang, 'Today')}` : ''}`;
 }
 
-export function reminderText(c: any, lang: string, localizedNames: Record<number, string> = {}) {
+export function reminderText(
+  c: any,
+  lang: string,
+  localizedNames: Record<number, string> = {},
+  payment: {pendingDays?: number; upiId?: string} = {},
+) {
   const n = customerName(c, lang, localizedNames);
   const a = Math.round(c.balance).toLocaleString('en-IN');
+  let text: string;
   switch (lang) {
-    case 'ta': return `வணக்கம் ${n}, ${shopName} கடையிலிருந்து நினைவூட்டல்: ₹${a} நிலுவையில் உள்ளது. வசதிப்படி செலுத்தவும். நன்றி.`;
-    case 'hi': return `नमस्ते ${n}, ${shopName} की ओर से याद दिलाना: ₹${a} बकाया है। कृपया सुविधा से चुका दें। धन्यवाद।`;
-    case 'te': return `నమస్కారం ${n}, ${shopName} నుండి గుర్తుచేత: ₹${a} బాకీ ఉంది. వీలైనప్పుడు చెల్లించండి. ధన్యవాదాలు.`;
-    case 'bn': return `নমস্কার ${n}, ${shopName} থেকে মনে করিয়ে দিচ্ছি: ₹${a} বাকি আছে। সুবিধামতো পরিশোধ করুন। ধন্যবাদ।`;
-    case 'ml': return `നമസ്കാരം ${n}, ${shopName} ഓർമ്മിപ്പിക്കുന്നു: ₹${a} കുടിശ്ശികയുണ്ട്. സൗകര്യമുള്ളപ്പോൾ അടയ്ക്കുക. നന്ദി.`;
-    default: return `Hello ${n}, a gentle reminder from ${shopName}: ₹${a} is pending. Please pay when you can. Thank you.`;
+    case 'ta': text = `வணக்கம் ${n}, ${shopName} கடையிலிருந்து நினைவூட்டல்: ₹${a} நிலுவையில் உள்ளது. வசதிப்படி செலுத்தவும். நன்றி.`; break;
+    case 'hi': text = `नमस्ते ${n}, ${shopName} की ओर से याद दिलाना: ₹${a} बकाया है। कृपया सुविधा से चुका दें। धन्यवाद.`; break;
+    case 'te': text = `నమస్కారం ${n}, ${shopName} నుండి గుర్తుచేత: ₹${a} బాకీ ఉంది. వీలైనప్పుడు చెల్లించండి. ధన్యవాదాలు.`; break;
+    case 'bn': text = `নমস্কার ${n}, ${shopName} থেকে মনে করিয়ে দিচ্ছি: ₹${a} বাকি আছে। সুবিধামতো পরিশোধ করুন। ধন্যবাদ.`; break;
+    case 'ml': text = `നമസ്കാരം ${n}, ${shopName} ഓർമ്മിപ്പിക്കുന്നു: ₹${a} കുടിശ്ശികയുണ്ട്. സൗകര്യമുള്ളപ്പോൾ അടയ്ക്കുക. നന്ദി.`; break;
+    default: text = `Hello ${n}, a gentle reminder from ${shopName}: ₹${a} is pending. Please pay when you can. Thank you.`;
   }
+  text += `\n${translate(lang, 'Pending for {days} days.', {days: Math.max(0, Number(payment.pendingDays) || 0)})}`;
+  if (payment.upiId?.trim()) text += `\n${translate(lang, 'UPI ID:')} ${payment.upiId.trim()}`;
+  return text;
 }

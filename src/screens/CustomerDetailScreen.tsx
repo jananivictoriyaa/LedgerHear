@@ -1,5 +1,5 @@
 import React, {useCallback, useState} from 'react';
-import {Alert, Pressable, ScrollView, Text, TextInput, View} from 'react-native';
+import {Alert, Linking, Pressable, ScrollView, Text, TextInput, View} from 'react-native';
 import {useFocusEffect} from '@react-navigation/native';
 import {getCustomers, getEntriesByCustomer, updateCustomerPhone} from '../db/database';
 import {Avatar, Btn, Pill, S, Screen} from '../components/ui';
@@ -114,6 +114,23 @@ export default function CustomerDetailScreen({route, navigation}: any) {
     getEntriesByCustomer(id).then(setEntries);
   }, [id]));
 
+  const callCustomer = async () => {
+    const phone = normalizePhoneNumber(c.phone || '');
+    if (!phone) {
+      Alert.alert(
+        t('No phone number'),
+        t('Add a phone number for {name} in the Customers tab.', {name: label(c, lang.code, localizedNames)}),
+      );
+      return;
+    }
+
+    try {
+      await Linking.openURL(`tel:${phone}`);
+    } catch {
+      Alert.alert(t('Call not available'), t('Could not open the app on this device.'));
+    }
+  };
+
   if (!c) return   <Screen><Text style={{padding: 20}}>{t('Loading…')}</Text></Screen>;
 
   if (showTrust) {
@@ -126,10 +143,18 @@ export default function CustomerDetailScreen({route, navigation}: any) {
         <ScrollView contentContainerStyle={S.pad}>
           <View style={[S.row, {marginVertical: 12, gap: 16}]}>
             <Pressable onPress={() => navigation.goBack()} hitSlop={12}><Text style={{fontSize: 28}}>‹</Text></Pressable>
-            <View>
+            <View style={{flex: 1}}>
               <Text style={[S.title, {fontSize: 22}]}>{label(c, lang.code, localizedNames)}</Text>
               <Text style={S.small}>{c.area ? c.area + ' · ' : ''}{c.phone ? maskPhone(c.phone) : t('No phone')}</Text>
             </View>
+            <Pressable
+              onPress={callCustomer}
+              accessibilityRole="button"
+              accessibilityLabel={t('Call')}
+              hitSlop={8}
+              style={{width: 44, height: 44, borderRadius: 22, backgroundColor: colors.mint, alignItems: 'center', justifyContent: 'center'}}>
+              <Text style={{fontSize: 24, color: colors.primary}}>☎</Text>
+            </Pressable>
           </View>
 
           <View style={{backgroundColor: colors.primary, borderRadius: 28, padding: 22, marginBottom: 14}}>

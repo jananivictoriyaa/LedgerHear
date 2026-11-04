@@ -1,4 +1,5 @@
-import {customerName, formatPhoneDigits, isNameInLanguage, isPlausibleNameLocalization, isWithinJournalPeriod, label, pendingDaysRemaining, transliterateName} from '../src/utils';
+import {customerName, formatPhoneDigits, isNameInLanguage, isPlausibleNameLocalization, isWithinJournalPeriod, label, pendingDaysRemaining, reminderText, transliterateName} from '../src/utils';
+import {setOverdueDays} from '../src/config';
 
 describe('customer name localization', () => {
   test('uses the selected language name for all customer records', () => {
@@ -46,6 +47,25 @@ describe('customer name localization', () => {
       expect(pendingDaysRemaining(6)).toBe(0);
       expect(pendingDaysRemaining(7)).toBe(0);
     });
+
+    test('uses the saved credit due period', () => {
+      setOverdueDays(10);
+      expect(pendingDaysRemaining(1)).toBe(8);
+      setOverdueDays(7);
+    });
+  });
+
+  test('includes elapsed days and the configured UPI ID in reminder text', () => {
+    const text = reminderText(
+      {name: 'Janani', balance: 125},
+      'en',
+      {},
+      {pendingDays: 4, upiId: 'shop@upi'},
+    );
+
+    expect(text).toContain('₹125 is pending');
+    expect(text).toContain('Pending for 4 days.');
+    expect(text).toContain('UPI ID: shop@upi');
   });
 
   test('locally transliterates an English name when its selected-language version is missing', () => {
