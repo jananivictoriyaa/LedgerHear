@@ -1,7 +1,7 @@
 import React, {useCallback, useEffect, useRef, useState} from 'react';
 import {ActivityIndicator, Animated, Pressable, ScrollView, Text, TextInput, View} from 'react-native';
 import * as Speech from 'expo-speech';
-import {ExpoSpeechRecognitionModule, useSpeechRecognitionEvent} from 'expo-speech-recognition';
+import {ExpoSpeechRecognitionModule, useSpeechRecognitionEvent} from '../services/speechRecognition';
 import {useFocusEffect} from '@react-navigation/native';
 import {getCustomers} from '../db/database';
 import {localizeCustomerNames, parseEntry, parsePhoneNumber, type ParsedEntry} from '../services/llm';

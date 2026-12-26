@@ -1,6 +1,13 @@
 {
   "name": "LedgerHear",
   "displayName": "LedgerHear",
+  "experiments": {
+    "baseUrl": "/LedgerHear"
+  },
+  "web": {
+    "bundler": "metro",
+    "output": "single"
+  },
   "plugins": [
     "expo-speech-recognition"
   ]

@@ -7,7 +7,7 @@ import {useLang} from '../state/lang';
 import {fmt, label, maskPhone, pendingDaysRemaining, reminderText, waNumber} from '../utils';
 import {OVERDUE_DAYS} from '../config';
 import {useAuth} from '../state/auth';
-import Share, {Social, type ShareSingleOptions} from 'react-native-share';
+import Share, {Social, type ShareSingleOptions} from '../services/share';
 
 type Channel = 'sms' | 'whatsapp';
 

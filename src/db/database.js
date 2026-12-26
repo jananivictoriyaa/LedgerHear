@@ -1,6 +1,4 @@
-import SQLite from 'react-native-sqlite-storage';
-
-SQLite.enablePromise(true);
+import {openDatabase} from './sqliteAdapter';
 
 let dbInstance;
 let initPromise;
@@ -22,7 +20,7 @@ export function initDb() {
   if (dbInstance) return Promise.resolve(dbInstance);
   if (initPromise) return initPromise;
   initPromise = (async () => {
-    const db = await SQLite.openDatabase({name: 'ledgerhear.db', location: 'default'});
+    const db = await openDatabase();
     await db.executeSql('PRAGMA foreign_keys = ON;');
     await db.executeSql(`CREATE TABLE IF NOT EXISTS customers (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
