@@ -1,15 +1,26 @@
 import React, {useState} from 'react';
-import {Alert, ScrollView, StyleSheet, Text, TextInput, View} from 'react-native';
+import {Alert, Platform, ScrollView, StyleSheet, Text, TextInput, View} from 'react-native';
 import {Btn, S, Screen} from '../components/ui';
 import {colors} from '../theme/colors';
 import {useAuth} from '../state/auth';
 import {toAsciiDigits} from '../utils';
+import {DEMO_PHONE, DEMO_PIN} from '../db/demoSeed';
 
 export default function LoginScreen() {
   const {logIn} = useAuth();
   const [phone, setPhone] = useState('');
   const [pin, setPin] = useState('');
   const [busy, setBusy] = useState(false);
+
+  const useDemo = async () => {
+    setBusy(true);
+    try {
+      await logIn(DEMO_PHONE, DEMO_PIN);
+    } catch (e: any) {
+      Alert.alert('Demo login failed', String(e?.message ?? e));
+      setBusy(false);
+    }
+  };
 
   const submit = async () => {
     if (toAsciiDigits(phone).replace(/\D/g, '').length < 10) return Alert.alert('Phone needed', 'Enter your 10-digit mobile number.');
@@ -35,6 +46,14 @@ export default function LoginScreen() {
           <TextInput style={S.input} placeholder="4-digit PIN" placeholderTextColor={colors.muted} value={pin} onChangeText={setPin} keyboardType="number-pad" secureTextEntry maxLength={4} onSubmitEditing={submit} />
           <Btn title={busy ? 'Please wait…' : 'Log in'} onPress={submit} disabled={busy} />
         </View>
+
+        {Platform.OS === 'web' && (
+          <View style={[S.card, {marginTop: 14}]}>
+            <Text style={[S.title, {marginBottom: 6}]}>Portfolio demo</Text>
+            <Text style={[S.small, {marginBottom: 10}]}>Phone: {DEMO_PHONE} · PIN: {DEMO_PIN}</Text>
+            <Btn kind="outline" title="Use demo account" onPress={useDemo} disabled={busy} />
+          </View>
+        )}
       </ScrollView>
     </Screen>
   );

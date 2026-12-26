@@ -6,6 +6,7 @@ import {createNativeStackNavigator} from '@react-navigation/native-stack';
 import {SafeAreaProvider} from 'react-native-safe-area-context';
 
 import {initDb} from './src/db/database';
+import {seedDemoData} from './src/db/demoSeed';
 import {colors} from './src/theme/colors';
 import {LangProvider, useLang} from './src/state/lang';
 import {AuthProvider, useAuth} from './src/state/auth';
@@ -76,7 +77,10 @@ function RootNavigator() {
 export default function App() {
   const [ready, setReady] = useState(false);
   useEffect(() => {
-    initDb().then(() => setReady(true)).catch((e: any) => Alert.alert(translate('ta', 'Database error'), String(e?.message ?? e)));
+    initDb()
+      .then(seedDemoData)
+      .then(() => setReady(true))
+      .catch((e: any) => Alert.alert(translate('ta', 'Database error'), String(e?.message ?? e)));
   }, []);
 
   if (!ready) {
